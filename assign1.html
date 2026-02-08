@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Event Dashboard</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #2380dc, #aad8e3);
+        padding: 30px;
+    }
+
+    h1 {
+        text-align: center;
+        color: rgb(1, 6, 59);
+        margin-bottom: 30px;
+    }
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px;
+        width: 100%;
+        border: none;
+        background: #2193b0;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    button:hover {
+        background: #0e0459;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .actions button {
+        width: 100%;
+        background: #02124b;
+    }
+
+    .event-card {
+        background: #f1f7fb;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        position: relative;
+        transition: transform 0.2s;
+    }
+
+    .event-card:hover {
+        transform: scale(1.02);
+    }
+
+    .delete-btn {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        background: red;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        padding: 4px 8px;
+        cursor: pointer;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        font-size: 0.75em;
+        border-radius: 12px;
+        color: white;
+        margin-bottom: 6px;
+    }
+
+    .Conference { background: #7b1fa2; }
+    .Workshop { background: #2e7d32; }
+    .Meetup { background: #0277bd; }
+    .Webinar { background: #ef6c00; }
+    .Social { background: #ad1457; }
+
+    /* DOM MANIPULATION BAR */
+    .dom-demo {
+        margin-top: 25px;
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        font-weight: bold;
+        text-align: center;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Smart Event Dashboard</h1>
+
+<div class="dashboard">
+
+    <!-- ADD EVENT -->
+    <div class="card">
+        <h3>Add New Event</h3>
+
+        <form id="eventForm">
+            <label>Event Title</label>
+            <input type="text" id="title" required>
+
+            <label>Event Date</label>
+            <input type="date" id="date" required>
+
+            <label>Category</label>
+            <select id="category">
+                <option>Conference</option>
+                <option>Workshop</option>
+                <option>Meetup</option>
+                <option>Webinar</option>
+                <option>Social</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="description" required></textarea>
+
+            <button type="submit">Add Event</button>
+        </form>
+    </div>
+
+    <!-- MY EVENTS -->
+    <div class="card">
+        <h3>My Events</h3>
+
+        <div class="actions">
+            <button id="sampleBtn">Add Sample Events</button>
+            <button id="clearBtn">Clear All Events</button>
+        </div>
+
+        <div id="events">
+            <p>No Events Added Yet</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- DOM MANIPULATION DEMO -->
+<div class="dom-demo" id="domBar">
+    You pressed: none
+</div>
+
+<script>
+const form = document.getElementById("eventForm");
+const eventsDiv = document.getElementById("events");
+const clearBtn = document.getElementById("clearBtn");
+const sampleBtn = document.getElementById("sampleBtn");
+const domBar = document.getElementById("domBar");
+
+/* ADD EVENT (Event Handling) */
+form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    if (eventsDiv.innerText.includes("No Events")) {
+        eventsDiv.innerHTML = "";
+    }
+
+    createEvent(
+        title.value,
+        date.value,
+        category.value,
+        description.value
+    );
+
+    form.reset();
+});
+
+/* DELETE EVENT (Event Delegation) */
+eventsDiv.addEventListener("click", function(e) {
+    if (e.target.classList.contains("delete-btn")) {
+        e.target.parentElement.remove();
+
+        if (eventsDiv.children.length === 0) {
+            eventsDiv.innerHTML = "<p>No Events Added Yet</p>";
+        }
+    }
+});
+
+/* CLEAR EVENTS */
+clearBtn.addEventListener("click", () => {
+    eventsDiv.innerHTML = "<p>No Events Added Yet</p>";
+});
+
+/* SAMPLE EVENTS */
+sampleBtn.addEventListener("click", () => {
+    eventsDiv.innerHTML = "";
+    createEvent("Web Development Conference", "2026-02-15", "Conference", "Annual conference on modern web technologies.");
+    createEvent("JavaScript Workshop", "2026-02-20", "Workshop", "Hands-on JavaScript learning session.");
+});
+
+/* CREATE EVENT CARD */
+function createEvent(title, date, category, desc) {
+    const card = document.createElement("div");
+    card.className = "event-card";
+
+    card.innerHTML = `
+        <button class="delete-btn">×</button>
+        <span class="badge ${category}">${category}</span>
+        <h4>${title}</h4>
+        <small>${date}</small>
+        <p>${desc}</p>
+    `;
+
+    eventsDiv.appendChild(card);
+}
+
+/* DOM MANIPULATION (Key Press Demo) */
+document.addEventListener("keydown", (e) => {
+    domBar.innerText = "You pressed: " + e.key;
+});
+</script>
+
+</body>
+</html>
